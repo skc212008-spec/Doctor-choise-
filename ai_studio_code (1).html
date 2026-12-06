@@ -1,0 +1,1677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CareQueue — Clinic Token System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #0b6e6e;
+      --primary-dark: #074f4f;
+      --primary-soft: #d0f0ec;
+      --primary-ink: #002626;
+      --secondary: #28587b;
+      --secondary-soft: #d3e7f7;
+      --notice-bg: #fffbf2;
+      --notice-border: #f2d49b;
+      --notice-accent: #b45309;
+      --notice-accent-soft: #fef3c7;
+      --urgent-bg: #fee2e2;
+      --urgent-ink: #991b1b;
+      --whatsapp: #1e9e56;
+      --whatsapp-dark: #128c7e;
+      --live-green: #10b981;
+      --bg: #f4f8f7;
+      --surface: #ffffff;
+      --surface-muted: #ebf2f0;
+      --ink: #102020;
+      --muted: #4a6363;
+      --border: #d7e5e3;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 6px 24px rgba(11, 74, 74, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      padding: 16px;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Header Banner */
+    .header-banner {
+      background: linear-gradient(135deg, #074747 0%, #0b6e6e 55%, #165e6d 100%);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 22px 24px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .header-banner::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 88% 20%, rgba(208, 240, 236, 0.22), transparent 45%);
+      pointer-events: none;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .clinic-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .clinic-logo {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.16);
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .clinic-name {
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .clinic-tagline {
+      font-size: 0.88rem;
+      opacity: 0.86;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--live-green);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.28);
+    }
+
+    .status-dot.closed {
+      background: #fbbf24;
+      box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.25);
+    }
+
+    .header-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .info-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.15);
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    /* Main Responsive Grid */
+    .layout-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (min-width: 880px) {
+      .layout-grid {
+        grid-template-columns: 1.05fr 0.95fr;
+      }
+      .col-left { order: 1; }
+      .col-right { order: 2; }
+    }
+
+    .col-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .notice-card {
+      background: var(--notice-bg);
+      border: 1.5px solid var(--notice-border);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .card-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .icon-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    .icon-badge.notice { background: var(--notice-accent-soft); color: var(--notice-accent); }
+    .icon-badge.teal { background: var(--primary-soft); color: var(--primary); }
+    .icon-badge.whatsapp { background: rgba(30, 158, 86, 0.14); color: var(--whatsapp); }
+
+    .card-title {
+      font-size: 1.12rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .card-subtitle {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .count-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 7px;
+      border-radius: 999px;
+      background: var(--notice-accent);
+      color: #fff;
+      font-size: 0.74rem;
+      font-weight: 700;
+      margin-left: 6px;
+    }
+
+    /* Buttons */
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.12s ease, background-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:active { transform: scale(0.98); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 46px;
+      padding: 10px 16px;
+      border-radius: 13px;
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .btn-sm {
+      min-height: 38px;
+      padding: 7px 13px;
+      font-size: 0.84rem;
+      border-radius: 10px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      width: 100%;
+      min-height: 54px;
+      font-size: 1rem;
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+
+    .btn-tonal {
+      background: var(--notice-accent-soft);
+      color: #7c2d12;
+    }
+    .btn-tonal:hover { background: #fde68a; }
+
+    .btn-outline {
+      background: transparent;
+      border: 1.25px solid var(--border);
+      color: var(--ink);
+    }
+    .btn-outline:hover { background: var(--surface-muted); }
+
+    .btn-whatsapp {
+      background: var(--whatsapp);
+      color: #fff;
+      width: 100%;
+    }
+    .btn-whatsapp:hover { background: var(--whatsapp-dark); }
+
+    .btn-whatsapp-outline {
+      background: transparent;
+      border: 1.5px solid var(--whatsapp-dark);
+      color: var(--whatsapp-dark);
+      width: 100%;
+    }
+    .btn-whatsapp-outline:hover { background: rgba(18, 140, 126, 0.08); }
+
+    /* Notice Board */
+    .notice-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .notice-item {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+    }
+
+    .notice-item.pinned {
+      border-color: rgba(180, 83, 9, 0.55);
+    }
+
+    .notice-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .notice-badge-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .priority-tag {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .priority-IMPORTANT { background: var(--urgent-bg); color: var(--urgent-ink); }
+    .priority-SCHEDULE { background: var(--secondary-soft); color: var(--secondary); }
+    .priority-GENERAL { background: var(--primary-soft); color: var(--primary-ink); }
+
+    .notice-date {
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .notice-actions {
+      display: flex;
+      gap: 4px;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.95rem;
+      display: grid;
+      place-items: center;
+    }
+    .icon-btn:hover { background: var(--surface-muted); color: var(--ink); }
+    .icon-btn.active { color: var(--notice-accent); }
+
+    .notice-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .notice-body {
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .empty-box {
+      background: rgba(255, 255, 255, 0.75);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    /* Live Queue */
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: var(--primary);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .live-pulse {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--live-green);
+      animation: pulse 1.4s infinite ease-in-out;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.3; transform: scale(0.85); }
+    }
+
+    .doctor-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 14px;
+    }
+
+    .doctor-tab {
+      white-space: nowrap;
+      padding: 8px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .doctor-tab.selected {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary-ink);
+    }
+
+    .token-hero {
+      background: linear-gradient(180deg, rgba(208, 240, 236, 0.72) 0%, rgba(208, 240, 236, 0.28) 100%);
+      border-radius: var(--radius-lg);
+      padding: 24px 18px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .now-serving-label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--primary);
+      text-transform: uppercase;
+    }
+
+    .token-number {
+      font-family: "JetBrains Mono", monospace;
+      font-size: clamp(3rem, 7vw, 4.1rem);
+      font-weight: 700;
+      line-height: 1.1;
+      color: var(--primary-ink);
+      margin: 6px 0;
+      transition: transform 0.2s ease;
+    }
+
+    .token-number.pop {
+      transform: scale(1.08);
+    }
+
+    .serving-patient-pill {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.9);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .serving-doctor-line {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .room-pill {
+      font-family: "JetBrains Mono", monospace;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.74rem;
+      padding: 3px 9px;
+      border-radius: 7px;
+    }
+
+    .serving-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .metrics-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .metric-tile {
+      background: var(--surface-muted);
+      border-radius: var(--radius-sm);
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .metric-value {
+      font-weight: 800;
+      font-size: 1rem;
+    }
+
+    .metric-label {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .section-mini-label {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+      margin-bottom: 8px;
+    }
+
+    .up-next-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 16px;
+    }
+
+    .up-next-chip {
+      background: var(--surface-muted);
+      border-radius: 10px;
+      padding: 8px 13px;
+      text-align: center;
+      min-width: 72px;
+      flex-shrink: 0;
+    }
+
+    .up-next-chip.first {
+      background: var(--secondary-soft);
+      border: 1px solid rgba(40, 88, 123, 0.35);
+      color: #082133;
+    }
+
+    .up-next-token {
+      font-family: "JetBrains Mono", monospace;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .up-next-name {
+      font-size: 0.72rem;
+      color: var(--muted);
+      max-width: 90px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .secondary-actions {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr 0.85fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    /* WhatsApp Desk */
+    .whatsapp-card {
+      border-color: rgba(18, 140, 126, 0.35);
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .text-input, .text-area {
+      width: 100%;
+      font-family: inherit;
+      font-size: 0.92rem;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1.25px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      outline: none;
+    }
+
+    .text-input:focus, .text-area:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(11, 110, 110, 0.14);
+    }
+
+    .whatsapp-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .template-preview {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+
+    .preview-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .preview-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .preview-tab {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .preview-tab.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary-ink);
+    }
+
+    .preview-text {
+      white-space: pre-wrap;
+      font-size: 0.82rem;
+      color: var(--ink);
+      line-height: 1.48;
+    }
+
+    /* Doctors & Operating Hours */
+    .hours-banner {
+      background: rgba(208, 240, 236, 0.65);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .hours-banner strong {
+      display: block;
+      font-size: 0.92rem;
+      color: var(--primary-ink);
+    }
+
+    .hours-banner span {
+      font-size: 0.8rem;
+      color: #1c4a4a;
+    }
+
+    .doctor-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .doctor-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: rgba(235, 242, 240, 0.45);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .doctor-row.selected {
+      border: 1.5px solid var(--primary);
+      background: rgba(208, 240, 236, 0.35);
+    }
+
+    .doctor-row-name {
+      font-weight: 700;
+      font-size: 0.94rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .active-tag {
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .doctor-row-meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .doctor-row-hours {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-top: 4px;
+    }
+
+    .doctor-token-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 12px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .doctor-token-box strong {
+      display: block;
+      font-family: "JetBrains Mono", monospace;
+      color: var(--primary);
+      font-size: 0.95rem;
+    }
+
+    .doctor-token-box span {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(16, 32, 32, 0.52);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: #fff;
+      border-radius: var(--radius-lg);
+      max-width: 440px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
+    }
+
+    .modal h3 {
+      font-size: 1.15rem;
+      margin-bottom: 14px;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .chip-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #102020;
+      color: #fff;
+      padding: 11px 18px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 200;
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Clinic Header Banner -->
+    <header class="header-banner">
+      <div class="header-top">
+        <div class="clinic-brand">
+          <div class="clinic-logo" aria-hidden="true">+</div>
+          <div>
+            <h1 class="clinic-name" id="clinicNameDisplay"></h1>
+            <p class="clinic-tagline" id="clinicTaglineDisplay"></p>
+          </div>
+        </div>
+        <div class="status-pill" id="clinicOpenBadge">
+          <span class="status-dot" id="clinicOpenDot"></span>
+          <span id="clinicOpenText"></span>
+        </div>
+      </div>
+      <div class="header-pills">
+        <span class="info-chip" id="clinicHoursDisplay"></span>
+        <span class="info-chip" id="clinicPhoneDisplay"></span>
+      </div>
+    </header>
+
+    <main class="layout-grid">
+      <!-- Right Column on Desktop / First on Mobile: Notice Board immediately visible -->
+      <div class="col-stack col-right">
+        <!-- Doctor's Notice Board -->
+        <section class="card notice-card" aria-label="Doctor's Notice Board">
+          <div class="card-header">
+            <div class="card-title-group">
+              <div class="icon-badge notice" aria-hidden="true">&#128227;</div>
+              <div>
+                <h2 class="card-title">
+                  Doctor's Notice Board
+                  <span class="count-pill" id="noticeCountBadge">0</span>
+                </h2>
+                <p class="card-subtitle">Important clinic updates &amp; announcements</p>
+              </div>
+            </div>
+            <button type="button" class="btn btn-sm btn-tonal" id="openNoticeModalBtn">+ Post Notice</button>
+          </div>
+          <div class="notice-list" id="noticeList"></div>
+        </section>
+
+        <!-- WhatsApp Token Desk -->
+        <section class="card whatsapp-card" aria-label="WhatsApp Token Desk">
+          <div class="card-header">
+            <div class="card-title-group">
+              <div class="icon-badge whatsapp" aria-hidden="true">&#128172;</div>
+              <div>
+                <h2 class="card-title">WhatsApp Token Desk</h2>
+                <p class="card-subtitle" id="whatsappSubtitle"></p>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="field-label" for="whatsappPatientName">Your Name (Optional for pre-filled message)</label>
+            <input type="text" id="whatsappPatientName" class="text-input" placeholder="Enter patient name for booking template" />
+          </div>
+
+          <div class="whatsapp-actions">
+            <button type="button" class="btn btn-whatsapp" id="bookWhatsappBtn">Book Token via WhatsApp</button>
+            <button type="button" class="btn btn-whatsapp-outline" id="viewWhatsappBtn">View Live Token via WhatsApp</button>
+          </div>
+
+          <div class="template-preview">
+            <div class="preview-header">
+              <span class="section-mini-label" style="margin:0;">PRE-FILLED MESSAGE PREVIEW</span>
+              <button type="button" class="btn btn-sm btn-outline" id="copyTemplateBtn">Copy</button>
+            </div>
+            <div class="preview-tabs">
+              <button type="button" class="preview-tab active" id="tabBookTemplate">Book Template</button>
+              <button type="button" class="preview-tab" id="tabViewTemplate">Live Status Template</button>
+            </div>
+            <div class="preview-text" id="whatsappPreviewText"></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Left Column on Desktop: Live Token Queue & Doctors Directory -->
+      <div class="col-stack col-left">
+        <!-- Live Token Queue -->
+        <section class="card" aria-label="Live Token Queue">
+          <div class="card-header">
+            <div class="card-title-group">
+              <div class="icon-badge teal" aria-hidden="true">&#127915;</div>
+              <div>
+                <h2 class="card-title">Live Token Queue</h2>
+                <p class="card-subtitle">Real-time consultation board</p>
+              </div>
+            </div>
+            <span class="live-badge"><span class="live-pulse"></span>LIVE</span>
+          </div>
+
+          <div class="doctor-tabs" id="doctorTabs"></div>
+
+          <div class="token-hero">
+            <div class="now-serving-label">NOW SERVING</div>
+            <div class="token-number" id="nowServingToken">A-00</div>
+            <div id="nowServingPatientWrap"></div>
+            <div class="serving-doctor-line">
+              <span id="servingDoctorName"></span>
+              <span class="room-pill" id="servingDoctorRoom"></span>
+            </div>
+            <div class="serving-sub" id="servingDoctorSub"></div>
+          </div>
+
+          <div class="metrics-row">
+            <div class="metric-tile">
+              <div class="metric-value" id="metricWaiting">0</div>
+              <div class="metric-label">Waiting</div>
+            </div>
+            <div class="metric-tile">
+              <div class="metric-value" id="metricEstWait">No wait</div>
+              <div class="metric-label">Est. Wait</div>
+            </div>
+            <div class="metric-tile">
+              <div class="metric-value" id="metricLastCalled">&mdash;</div>
+              <div class="metric-label">Last Called</div>
+            </div>
+          </div>
+
+          <div class="section-mini-label">UP NEXT IN QUEUE</div>
+          <div class="up-next-strip" id="upNextStrip"></div>
+
+          <button type="button" class="btn btn-primary" id="callNextBtn">Call Next Patient &rarr;</button>
+
+          <div class="secondary-actions">
+            <button type="button" class="btn btn-sm btn-outline" id="recallBtn">Recall</button>
+            <button type="button" class="btn btn-sm btn-outline" id="issueTokenBtn">+ Issue Token</button>
+            <button type="button" class="btn btn-sm btn-outline" id="resetQueueBtn">Reset</button>
+          </div>
+        </section>
+
+        <!-- Doctors & Operating Hours Directory -->
+        <section class="card" aria-label="Doctors and Operating Hours">
+          <div class="card-header">
+            <div class="card-title-group">
+              <div class="icon-badge teal" aria-hidden="true">&#128197;</div>
+              <div>
+                <h2 class="card-title">Doctors &amp; Operating Hours</h2>
+                <p class="card-subtitle">Tap a doctor to manage their live queue</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="hours-banner">
+            <strong id="directoryHoursBanner"></strong>
+            <span id="directoryAddressBanner"></span>
+          </div>
+
+          <div class="doctor-list" id="doctorDirectoryList"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Post Notice Modal -->
+  <div class="modal-backdrop" id="noticeModal" role="dialog" aria-modal="true" aria-labelledby="noticeModalTitle">
+    <div class="modal">
+      <h3 id="noticeModalTitle">Post Clinic Announcement</h3>
+      <form id="noticeForm">
+        <div class="form-group">
+          <label class="field-label" for="noticeTitleInput">Headline</label>
+          <input type="text" id="noticeTitleInput" class="text-input" placeholder="e.g., Seasonal Flu Shots Available" required />
+        </div>
+        <div class="form-group">
+          <label class="field-label" for="noticeBodyInput">Announcement Details</label>
+          <textarea id="noticeBodyInput" class="text-area" rows="3" placeholder="Share important instructions, room changes, or clinic updates..." required></textarea>
+        </div>
+        <div class="form-group">
+          <span class="field-label">Category</span>
+          <div class="chip-row" id="priorityChips">
+            <button type="button" class="preview-tab active" data-priority="IMPORTANT">Important</button>
+            <button type="button" class="preview-tab" data-priority="SCHEDULE">Schedule</button>
+            <button type="button" class="preview-tab" data-priority="GENERAL">General</button>
+          </div>
+        </div>
+        <div class="form-group" style="display:flex; align-items:center; gap:8px;">
+          <input type="checkbox" id="noticePinnedInput" checked />
+          <label for="noticePinnedInput" style="font-size:0.88rem; font-weight:600;">Pin to top of Notice Board</label>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-sm btn-outline" id="cancelNoticeModalBtn">Cancel</button>
+          <button type="submit" class="btn btn-sm" style="background:var(--primary); color:#fff;">Publish Notice</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Issue Walk-In Token Modal -->
+  <div class="modal-backdrop" id="issueModal" role="dialog" aria-modal="true" aria-labelledby="issueModalTitle">
+    <div class="modal">
+      <h3 id="issueModalTitle">Issue Walk-In Token</h3>
+      <form id="issueForm">
+        <p id="issueModalDesc" style="font-size:0.86rem; color:var(--muted); margin-bottom:12px;"></p>
+        <div class="form-group">
+          <label class="field-label" for="walkInNameInput">Patient Name (Optional)</label>
+          <input type="text" id="walkInNameInput" class="text-input" placeholder="e.g., Jordan Taylor" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-sm btn-outline" id="cancelIssueModalBtn">Cancel</button>
+          <button type="submit" class="btn btn-sm" style="background:var(--primary); color:#fff;">Issue Next Token</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // =========================================================================
+    // EASY-TO-EDIT CLINIC CONFIGURATION
+    // Update the clinic name, WhatsApp phone number, operating hours, and
+    // doctor schedules right here. Everything on the page updates automatically.
+    // =========================================================================
+    const CLINIC_CONFIG = {
+      clinicName: "Serene Care Medical Clinic",
+      clinicTagline: "Family Health, Pediatrics & Walk-In Care",
+      clinicAddress: "420 Wellness Ave, Suite 102",
+      whatsappPhoneNumber: "+15550192834", // Country code + digits (used for wa.me links)
+      displayPhoneNumber: "+1 (555) 019-2834",
+      openHour24: 8,   // 8:00 AM
+      closeHour24: 20, // 8:00 PM
+      operatingHoursLabel: "8:00 AM – 8:00 PM • Open 7 Days a Week",
+      avgMinutesPerPatient: 10,
+      doctors: [
+        {
+          id: "dr_mehta",
+          name: "Dr. Ananya Mehta, MD",
+          specialty: "General & Family Medicine",
+          tokenPrefix: "A",
+          roomNumber: "Room 101",
+          operatingHours: "8:00 AM – 2:00 PM",
+          operatingDays: "Mon – Sun (7 Days)"
+        },
+        {
+          id: "dr_chen",
+          name: "Dr. Marcus Chen, DO",
+          specialty: "Internal Medicine & Urgent Care",
+          tokenPrefix: "B",
+          roomNumber: "Room 104",
+          operatingHours: "2:00 PM – 8:00 PM",
+          operatingDays: "Mon – Sun (7 Days)"
+        },
+        {
+          id: "dr_patel",
+          name: "Dr. Priya Patel, MD",
+          specialty: "Pediatrics & Wellness",
+          tokenPrefix: "C",
+          roomNumber: "Room 108",
+          operatingHours: "8:00 AM – 8:00 PM",
+          operatingDays: "Mon – Sun (7 Days)"
+        }
+      ]
+    };
+    // =========================================================================
+
+    const STORAGE_KEY = "carequeue_clinic_state_v1";
+
+    function createDefaultState() {
+      const now = Date.now();
+      const queues = {};
+      CLINIC_CONFIG.doctors.forEach((doc, idx) => {
+        const current = idx === 0 ? 4 : idx === 1 ? 2 : 1;
+        const waiting = [];
+        for (let i = 1; i <= 3; i++) {
+          waiting.push({ tokenNumber: current + i, patientName: "" });
+        }
+        queues[doc.id] = {
+          currentTokenNumber: current,
+          lastIssuedTokenNumber: current + 3,
+          currentPatientName: "",
+          lastCalledTimestamp: now - idx * 180000,
+          waitingTokens: waiting
+        };
+      });
+
+      return {
+        selectedDoctorId: CLINIC_CONFIG.doctors[0].id,
+        queues,
+        notices: [
+          {
+            id: now,
+            title: "Open 7 Days a Week • 8:00 AM – 8:00 PM",
+            message: "Walk-in patients and WhatsApp token bookings are welcome every day including weekends. Please arrive 10 minutes before your estimated turn.",
+            priority: "IMPORTANT",
+            isPinned: true,
+            createdAt: now
+          },
+          {
+            id: now - 1,
+            title: "Seasonal Flu & Wellness Vaccines Available",
+            message: "No separate appointment required—mention vaccination at the reception desk when your token is called.",
+            priority: "GENERAL",
+            isPinned: false,
+            createdAt: now - 3600000
+          }
+        ]
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        // Ensure any newly configured doctors exist in state
+        CLINIC_CONFIG.doctors.forEach((doc) => {
+          if (!parsed.queues[doc.id]) {
+            parsed.queues[doc.id] = {
+              currentTokenNumber: 0,
+              lastIssuedTokenNumber: 0,
+              currentPatientName: "",
+              lastCalledTimestamp: 0,
+              waitingTokens: []
+            };
+          }
+        });
+        if (!CLINIC_CONFIG.doctors.some((d) => d.id === parsed.selectedDoctorId)) {
+          parsed.selectedDoctorId = CLINIC_CONFIG.doctors[0].id;
+        }
+        return parsed;
+      } catch {
+        return createDefaultState();
+      }
+    }
+
+    let state = loadState();
+    let previewMode = "BOOK"; // "BOOK" | "VIEW"
+    let selectedNoticePriority = "IMPORTANT";
+    let toastTimer = null;
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function formatToken(prefix, num) {
+      return `${prefix}-${String(Math.max(0, num)).padStart(2, "0")}`;
+    }
+
+    function formatClockTime(ts) {
+      if (!ts) return "—";
+      return new Date(ts).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    }
+
+    function formatNoticeDate(ts) {
+      const d = new Date(ts);
+      const day = d.toLocaleDateString([], { month: "short", day: "numeric" });
+      const time = d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+      return `${day} • ${time}`;
+    }
+
+    function isClinicOpenNow() {
+      const hour = new Date().getHours();
+      return hour >= CLINIC_CONFIG.openHour24 && hour < CLINIC_CONFIG.closeHour24;
+    }
+
+    function getActiveDoctor() {
+      return CLINIC_CONFIG.doctors.find((d) => d.id === state.selectedDoctorId) || CLINIC_CONFIG.doctors[0];
+    }
+
+    function playChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        [880, 1174.66].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, now + i * 0.11);
+          gain.gain.setValueAtTime(0.08, now + i * 0.11);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.11 + 0.22);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.11);
+          osc.stop(now + i * 0.11 + 0.24);
+        });
+      } catch {
+        // Audio playback optional if blocked by browser autoplay policy
+      }
+    }
+
+    function showToast(message) {
+      const el = document.getElementById("toast");
+      el.textContent = message;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function buildWhatsAppMessage(mode) {
+      const doc = getActiveDoctor();
+      const q = state.queues[doc.id];
+      const currentLabel = formatToken(doc.tokenPrefix, q.currentTokenNumber);
+      const waitingCount = q.waitingTokens.length;
+      const patientName = document.getElementById("whatsappPatientName").value.trim();
+
+      if (mode === "BOOK") {
+        const resolvedName = patientName || "[Your Name]";
+        return [
+          `Hello ${CLINIC_CONFIG.clinicName},`,
+          `I would like to book a consultation token.`,
+          ``,
+          `• Patient Name: ${resolvedName}`,
+          `• Doctor: ${doc.name} (${doc.specialty})`,
+          `• Doctor Hours: ${doc.operatingHours} (${doc.operatingDays})`,
+          `• Current Live Token: ${currentLabel} (${waitingCount} waiting)`,
+          ``,
+          `Please confirm my token number and estimated wait time. Thank you!`
+        ].join("\n");
+      }
+
+      const nameLine = patientName
+        ? `• Patient Name: ${patientName}`
+        : `• My Token # / Name: [Enter Token #]`;
+      return [
+        `Hello ${CLINIC_CONFIG.clinicName},`,
+        `I would like to view the live token status for ${doc.name}.`,
+        ``,
+        nameLine,
+        `• Room: ${doc.roomNumber}`,
+        `• Last Seen Token: ${currentLabel} (${waitingCount} in queue)`,
+        `• Clinic Hours: ${CLINIC_CONFIG.operatingHoursLabel}`,
+        ``,
+        `Could you please share the latest token update? Thank you!`
+      ].join("\n");
+    }
+
+    function launchWhatsApp(mode) {
+      const digits = CLINIC_CONFIG.whatsappPhoneNumber.replace(/\D/g, "");
+      const message = buildWhatsAppMessage(mode);
+      const url = `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
+
+    // --- Rendering ---
+    function renderHeader() {
+      document.title = `${CLINIC_CONFIG.clinicName} — Clinic Token System`;
+      document.getElementById("clinicNameDisplay").textContent = CLINIC_CONFIG.clinicName;
+      document.getElementById("clinicTaglineDisplay").textContent = CLINIC_CONFIG.clinicTagline;
+      document.getElementById("clinicHoursDisplay").textContent = `🕒 ${CLINIC_CONFIG.operatingHoursLabel}`;
+      document.getElementById("clinicPhoneDisplay").textContent = `📞 ${CLINIC_CONFIG.displayPhoneNumber}`;
+      document.getElementById("whatsappSubtitle").textContent = `Instant booking & queue updates (${CLINIC_CONFIG.displayPhoneNumber})`;
+      document.getElementById("directoryHoursBanner").textContent = CLINIC_CONFIG.operatingHoursLabel;
+      document.getElementById("directoryAddressBanner").textContent = `${CLINIC_CONFIG.clinicAddress} • ${CLINIC_CONFIG.displayPhoneNumber}`;
+
+      const openNow = isClinicOpenNow();
+      const dot = document.getElementById("clinicOpenDot");
+      const text = document.getElementById("clinicOpenText");
+      dot.className = openNow ? "status-dot" : "status-dot closed";
+      text.textContent = openNow ? "Open Now" : "Closed • Opens 8:00 AM";
+    }
+
+    function renderNotices() {
+      const list = document.getElementById("noticeList");
+      const badge = document.getElementById("noticeCountBadge");
+      list.textContent = "";
+
+      const sorted = [...state.notices].sort((a, b) => {
+        if (a.isPinned !== b.isPinned) return a.isPinned ? -1 : 1;
+        return b.createdAt - a.createdAt;
+      });
+
+      badge.textContent = String(sorted.length);
+
+      if (sorted.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty-box";
+        empty.textContent = "No active clinic notices. Click \"+ Post Notice\" to share announcements or schedule updates.";
+        list.appendChild(empty);
+        return;
+      }
+
+      sorted.forEach((notice) => {
+        const item = document.createElement("article");
+        item.className = `notice-item${notice.isPinned ? " pinned" : ""}`;
+
+        const meta = document.createElement("div");
+        meta.className = "notice-meta";
+
+        const badgeRow = document.createElement("div");
+        badgeRow.className = "notice-badge-row";
+
+        const tag = document.createElement("span");
+        tag.className = `priority-tag priority-${notice.priority}`;
+        tag.textContent = notice.priority === "IMPORTANT" ? "Important" : notice.priority === "SCHEDULE" ? "Schedule" : "General";
+
+        const date = document.createElement("span");
+        date.className = "notice-date";
+        date.textContent = formatNoticeDate(notice.createdAt);
+
+        badgeRow.append(tag, date);
+
+        const actions = document.createElement("div");
+        actions.className = "notice-actions";
+
+        const pinBtn = document.createElement("button");
+        pinBtn.type = "button";
+        pinBtn.className = `icon-btn${notice.isPinned ? " active" : ""}`;
+        pinBtn.title = notice.isPinned ? "Unpin notice" : "Pin notice";
+        pinBtn.setAttribute("aria-label", pinBtn.title);
+        pinBtn.textContent = "📌";
+        pinBtn.addEventListener("click", () => {
+          notice.isPinned = !notice.isPinned;
+          saveState();
+          renderNotices();
+        });
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "icon-btn";
+        delBtn.title = "Delete notice";
+        delBtn.setAttribute("aria-label", "Delete notice");
+        delBtn.textContent = "✕";
+        delBtn.addEventListener("click", () => {
+          state.notices = state.notices.filter((n) => n.id !== notice.id);
+          saveState();
+          renderNotices();
+          showToast("Notice removed");
+        });
+
+        actions.append(pinBtn, delBtn);
+        meta.append(badgeRow, actions);
+
+        const titleEl = document.createElement("div");
+        titleEl.className = "notice-title";
+        titleEl.textContent = notice.title;
+
+        const bodyEl = document.createElement("p");
+        bodyEl.className = "notice-body";
+        bodyEl.textContent = notice.message;
+
+        item.append(meta, titleEl, bodyEl);
+        list.appendChild(item);
+      });
+    }
+
+    function renderQueue() {
+      const activeDoc = getActiveDoctor();
+      const q = state.queues[activeDoc.id];
+
+      // Doctor selector chips
+      const tabs = document.getElementById("doctorTabs");
+      tabs.textContent = "";
+      CLINIC_CONFIG.doctors.forEach((doc) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `doctor-tab${doc.id === activeDoc.id ? " selected" : ""}`;
+        btn.textContent = `${doc.tokenPrefix} • ${doc.name.split(",")[0]}`;
+        btn.addEventListener("click", () => {
+          state.selectedDoctorId = doc.id;
+          saveState();
+          renderAll();
+        });
+        tabs.appendChild(btn);
+      });
+
+      // Now Serving Hero
+      document.getElementById("nowServingToken").textContent = formatToken(activeDoc.tokenPrefix, q.currentTokenNumber);
+      const patientWrap = document.getElementById("nowServingPatientWrap");
+      patientWrap.textContent = "";
+      if (q.currentPatientName) {
+        const pill = document.createElement("span");
+        pill.className = "serving-patient-pill";
+        pill.textContent = q.currentPatientName;
+        patientWrap.appendChild(pill);
+      }
+
+      document.getElementById("servingDoctorName").textContent = activeDoc.name;
+      document.getElementById("servingDoctorRoom").textContent = activeDoc.roomNumber;
+      document.getElementById("servingDoctorSub").textContent = `${activeDoc.specialty} • ${activeDoc.operatingHours}`;
+
+      // Metrics
+      const waitingCount = q.waitingTokens.length;
+      const estMins = waitingCount * CLINIC_CONFIG.avgMinutesPerPatient;
+      document.getElementById("metricWaiting").textContent = String(waitingCount);
+      document.getElementById("metricEstWait").textContent = estMins === 0 ? "No wait" : `~${estMins}m`;
+      document.getElementById("metricLastCalled").textContent = formatClockTime(q.lastCalledTimestamp);
+
+      // Up Next Strip
+      const strip = document.getElementById("upNextStrip");
+      strip.textContent = "";
+      if (waitingCount === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty-box";
+        empty.style.width = "100%";
+        empty.style.padding = "10px 12px";
+        empty.textContent = "No walk-in tokens waiting — tap Call Next Patient to advance directly";
+        strip.appendChild(empty);
+      } else {
+        q.waitingTokens.forEach((t, idx) => {
+          const chip = document.createElement("div");
+          chip.className = `up-next-chip${idx === 0 ? " first" : ""}`;
+          const tok = document.createElement("div");
+          tok.className = "up-next-token";
+          tok.textContent = formatToken(activeDoc.tokenPrefix, t.tokenNumber);
+          chip.appendChild(tok);
+          if (t.patientName) {
+            const nm = document.createElement("div");
+            nm.className = "up-next-name";
+            nm.textContent = t.patientName;
+            chip.appendChild(nm);
+          }
+          strip.appendChild(chip);
+        });
+      }
+
+      document.getElementById("recallBtn").disabled = q.currentTokenNumber <= 0;
+    }
+
+    function renderDirectory() {
+      const container = document.getElementById("doctorDirectoryList");
+      container.textContent = "";
+      const activeDoc = getActiveDoctor();
+
+      CLINIC_CONFIG.doctors.forEach((doc) => {
+        const q = state.queues[doc.id];
+        const row = document.createElement("div");
+        row.className = `doctor-row${doc.id === activeDoc.id ? " selected" : ""}`;
+        row.addEventListener("click", () => {
+          state.selectedDoctorId = doc.id;
+          saveState();
+          renderAll();
+        });
+
+        const left = document.createElement("div");
+        const nameLine = document.createElement("div");
+        nameLine.className = "doctor-row-name";
+        nameLine.textContent = doc.name;
+        if (doc.id === activeDoc.id) {
+          const activeTag = document.createElement("span");
+          activeTag.className = "active-tag";
+          activeTag.textContent = "Active Desk";
+          nameLine.appendChild(activeTag);
+        }
+
+        const meta = document.createElement("div");
+        meta.className = "doctor-row-meta";
+        meta.textContent = `${doc.specialty} • ${doc.roomNumber}`;
+
+        const hours = document.createElement("div");
+        hours.className = "doctor-row-hours";
+        hours.textContent = `🕒 ${doc.operatingHours} • ${doc.operatingDays}`;
+
+        left.append(nameLine, meta, hours);
+
+        const tokenBox = document.createElement("div");
+        tokenBox.className = "doctor-token-box";
+        const tokStrong = document.createElement("strong");
+        tokStrong.textContent = formatToken(doc.tokenPrefix, q.currentTokenNumber);
+        const waitSpan = document.createElement("span");
+        waitSpan.textContent = `${q.waitingTokens.length} waiting`;
+        tokenBox.append(tokStrong, waitSpan);
+
+        row.append(left, tokenBox);
+        container.appendChild(row);
+      });
+    }
+
+    function renderWhatsAppPreview() {
+      document.getElementById("tabBookTemplate").classList.toggle("active", previewMode === "BOOK");
+      document.getElementById("tabViewTemplate").classList.toggle("active", previewMode === "VIEW");
+      document.getElementById("whatsappPreviewText").textContent = buildWhatsAppMessage(previewMode);
+    }
+
+    function animateTokenPop() {
+      const el = document.getElementById("nowServingToken");
+      el.classList.add("pop");
+      setTimeout(() => el.classList.remove("pop"), 220);
+    }
+
+    function renderAll() {
+      renderHeader();
+      renderNotices();
+      renderQueue();
+      renderDirectory();
+      renderWhatsAppPreview();
+    }
+
+    // --- Event Listeners ---
+    document.getElementById("callNextBtn").addEventListener("click", () => {
+      const doc = getActiveDoctor();
+      const q = state.queues[doc.id];
+      if (q.waitingTokens.length > 0) {
+        const next = q.waitingTokens.shift();
+        q.currentTokenNumber = next.tokenNumber;
+        q.lastIssuedTokenNumber = Math.max(q.lastIssuedTokenNumber, next.tokenNumber);
+        q.currentPatientName = next.patientName || "";
+      } else {
+        const nextNum = Math.max(q.currentTokenNumber, q.lastIssuedTokenNumber) + 1;
+        q.currentTokenNumber = nextNum;
+        q.lastIssuedTokenNumber = nextNum;
+        q.currentPatientName = "";
+      }
+      q.lastCalledTimestamp = Date.now();
+      saveState();
+      renderAll();
+      animateTokenPop();
+      playChime();
+      showToast(`Now calling token ${formatToken(doc.tokenPrefix, q.currentTokenNumber)} for ${doc.name}`);
+    });
+
+    document.getElementById("recallBtn").addEventListener("click", () => {
+      const doc = getActiveDoctor();
+      const q = state.queues[doc.id];
+      if (q.currentTokenNumber <= 0) return;
+      q.lastCalledTimestamp = Date.now();
+      saveState();
+      renderQueue();
+      animateTokenPop();
+      playChime();
+      showToast(`Recalling token ${formatToken(doc.tokenPrefix, q.currentTokenNumber)} to ${doc.roomNumber}`);
+    });
+
+    document.getElementById("resetQueueBtn").addEventListener("click", () => {
+      const doc = getActiveDoctor();
+      if (!confirm(`Reset active token counter and waiting queue for ${doc.name}?`)) return;
+      state.queues[doc.id] = {
+        currentTokenNumber: 0,
+        lastIssuedTokenNumber: 0,
+        currentPatientName: "",
+        lastCalledTimestamp: 0,
+        waitingTokens: []
+      };
+      saveState();
+      renderAll();
+      showToast(`Queue reset for ${doc.name}`);
+    });
+
+    // Issue Walk-In Modal
+    const issueModal = document.getElementById("issueModal");
+    document.getElementById("issueTokenBtn").addEventListener("click", () => {
+      const doc = getActiveDoctor();
+      document.getElementById("issueModalDesc").textContent = `Adds the next sequential walk-in token to ${doc.name}'s queue.`;
+      document.getElementById("walkInNameInput").value = "";
+      issueModal.classList.add("open");
+      document.getElementById("walkInNameInput").focus();
+    });
+
+    document.getElementById("cancelIssueModalBtn").addEventListener("click", () => issueModal.classList.remove("open"));
+    issueModal.addEventListener("click", (e) => { if (e.target === issueModal) issueModal.classList.remove("open"); });
+
+    document.getElementById("issueForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const doc = getActiveDoctor();
+      const q = state.queues[doc.id];
+      const nextNum = Math.max(q.currentTokenNumber, q.lastIssuedTokenNumber) + 1;
+      const patientName = document.getElementById("walkInNameInput").value.trim();
+      q.lastIssuedTokenNumber = nextNum;
+      q.waitingTokens.push({ tokenNumber: nextNum, patientName });
+      saveState();
+      issueModal.classList.remove("open");
+      renderAll();
+      showToast(`Issued token ${formatToken(doc.tokenPrefix, nextNum)} to queue`);
+    });
+
+    // Post Notice Modal
+    const noticeModal = document.getElementById("noticeModal");
+    document.getElementById("openNoticeModalBtn").addEventListener("click", () => {
+      document.getElementById("noticeTitleInput").value = "";
+      document.getElementById("noticeBodyInput").value = "";
+      document.getElementById("noticePinnedInput").checked = true;
+      noticeModal.classList.add("open");
+      document.getElementById("noticeTitleInput").focus();
+    });
+
+    document.getElementById("cancelNoticeModalBtn").addEventListener("click", () => noticeModal.classList.remove("open"));
+    noticeModal.addEventListener("click", (e) => { if (e.target === noticeModal) noticeModal.classList.remove("open"); });
+
+    document.querySelectorAll("#priorityChips button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedNoticePriority = btn.dataset.priority;
+        document.querySelectorAll("#priorityChips button").forEach((b) => b.classList.toggle("active", b === btn));
+      });
+    });
+
+    document.getElementById("noticeForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const title = document.getElementById("noticeTitleInput").value.trim();
+      const message = document.getElementById("noticeBodyInput").value.trim();
+      if (!title || !message) return;
+      state.notices.unshift({
+        id: Date.now(),
+        title,
+        message,
+        priority: selectedNoticePriority,
+        isPinned: document.getElementById("noticePinnedInput").checked,
+        createdAt: Date.now()
+      });
+      saveState();
+      noticeModal.classList.remove("open");
+      renderNotices();
+      showToast("Announcement published to Notice Board");
+    });
+
+    // WhatsApp Controls
+    document.getElementById("whatsappPatientName").addEventListener("input", renderWhatsAppPreview);
+    document.getElementById("tabBookTemplate").addEventListener("click", () => { previewMode = "BOOK"; renderWhatsAppPreview(); });
+    document.getElementById("tabViewTemplate").addEventListener("click", () => { previewMode = "VIEW"; renderWhatsAppPreview(); });
+    document.getElementById("bookWhatsappBtn").addEventListener("click", () => {
+      previewMode = "BOOK";
+      renderWhatsAppPreview();
+      launchWhatsApp("BOOK");
+    });
+    document.getElementById("viewWhatsappBtn").addEventListener("click", () => {
+      previewMode = "VIEW";
+      renderWhatsAppPreview();
+      launchWhatsApp("VIEW");
+    });
+    document.getElementById("copyTemplateBtn").addEventListener("click", async () => {
+      const msg = buildWhatsAppMessage(previewMode);
+      try {
+        await navigator.clipboard.writeText(msg);
+        showToast("WhatsApp message copied to clipboard");
+      } catch {
+        showToast("Unable to copy automatically — please copy from the preview box");
+      }
+    });
+
+    renderAll();
+    setInterval(renderHeader, 60000);
+  </script>
+</body>
+</html>
